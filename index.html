@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .step {
+            margin-bottom: 30px;
+        }
+
+        .step-title {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .mode-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .mode-btn {
+            padding: 15px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .player-input-wrapper {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .player-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .player-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .category-select {
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.9em;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .category-goalkeeper {
+            background: #fff3e0 !important;
+            border-color: #ff9800 !important;
+        }
+
+        .category-strong {
+            background: #e8f5e9 !important;
+            border-color: #4caf50 !important;
+        }
+
+        .player-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .badge-goalkeeper {
+            background: #ff9800;
+            color: white;
+        }
+
+        .badge-strong {
+            background: #4caf50;
+            color: white;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin-top: 20px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .game {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .game-title {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .teams-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .team {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .team-a {
+            border-left: 5px solid #4CAF50;
+        }
+
+        .team-b {
+            border-left: 5px solid #FF5722;
+        }
+
+        .team-header {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .team-a .team-header {
+            color: #4CAF50;
+        }
+
+        .team-b .team-header {
+            color: #FF5722;
+        }
+
+        .player-name {
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .mode-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .teams-container {
+                grid-template-columns: 1fr;
+            }
+
+            .players-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .player-input-wrapper {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .category-select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚽ Team Generator</h1>
+
+        <div class="step">
+            <div class="step-title">1. Wähle den Spielmodus:</div>
+            <div class="mode-buttons">
+                <button class="mode-btn" onclick="selectMode(3)">3 vs 3</button>
+                <button class="mode-btn" onclick="selectMode(4)">4 vs 4</button>
+                <button class="mode-btn" onclick="selectMode(5)">5 vs 5</button>
+                <button class="mode-btn" onclick="selectMode(6)">6 vs 6</button>
+            </div>
+        </div>
+
+        <div class="step" id="gamesStep" style="display: none;">
+            <div class="step-title">2. Wie viele Spiele?</div>
+            <input type="number" id="numGames" min="1" max="10" value="2" 
+                   onchange="updatePlayerInputs(); calculateTime();">
+        </div>
+
+        <div class="step" id="timeStep" style="display: none;">
+            <div class="step-title">3. Zeitplanung:</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px;">
+                <div>
+                    <label style="display: block; margin-bottom: 5px; color: #666;">Gesamtzeit (Minuten):</label>
+                    <input type="number" id="totalTime" min="30" max="300" value="120" 
+                           onchange="calculateTime()">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 5px; color: #666;">Pause zwischen Spielen (Min):</label>
+                    <input type="number" id="breakTime" min="0" max="30" value="5" 
+                           onchange="calculateTime()">
+                </div>
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 5px; color: #666;">Halbzeitpause (Minuten):</label>
+                <input type="number" id="halftimeBreak" min="0" max="15" value="3" 
+                       onchange="calculateTime()">
+            </div>
+            <div id="timeCalculation" style="margin-top: 15px; padding: 15px; background: #e8f5e9; border-radius: 10px; border-left: 4px solid #4CAF50;"></div>
+        </div>
+
+        <div class="step" id="playersStep" style="display: none;">
+            <div class="step-title">4. Gib die Spielernamen ein und markiere Torwarte & starke Spieler:</div>
+            <div style="margin-bottom: 10px; color: #666; font-size: 0.9em;">
+                💡 Tipp: Torwarte und starke Spieler werden automatisch fair auf beide Teams verteilt!
+            </div>
+            <div class="players-grid" id="playersGrid"></div>
+        </div>
+
+        <button class="generate-btn" id="generateBtn" onclick="generateTeams()" 
+                style="display: none;">
+            Teams Generieren 🎲
+        </button>
+
+        <div class="results" id="results"></div>
+    </div>
+
+    <script>
+        let selectedMode = 0;
+        let playerNames = [];
+
+        function selectMode(mode) {
+            selectedMode = mode;
+            
+            // Update button states
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Show next steps
+            document.getElementById('gamesStep').style.display = 'block';
+            document.getElementById('timeStep').style.display = 'block';
+            document.getElementById('playersStep').style.display = 'block';
+            document.getElementById('generateBtn').style.display = 'block';
+            
+            updatePlayerInputs();
+            calculateTime();
+        }
+
+        function updatePlayerInputs() {
+            if (selectedMode === 0) return;
+
+            const totalPlayers = selectedMode * 2;
+            const grid = document.getElementById('playersGrid');
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= totalPlayers; i++) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'player-input-wrapper';
+                
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'player-input';
+                input.placeholder = `Spieler ${i}`;
+                input.id = `player${i}`;
+                
+                const select = document.createElement('select');
+                select.className = 'category-select';
+                select.id = `category${i}`;
+                select.innerHTML = `
+                    <option value="normal">Normal</option>
+                    <option value="goalkeeper">🥅 TW</option>
+                    <option value="strong">💪 Stark</option>
+                `;
+                
+                select.addEventListener('change', function() {
+                    if (this.value === 'goalkeeper') {
+                        this.className = 'category-select category-goalkeeper';
+                    } else if (this.value === 'strong') {
+                        this.className = 'category-select category-strong';
+                    } else {
+                        this.className = 'category-select';
+                    }
+                });
+                
+                wrapper.appendChild(input);
+                wrapper.appendChild(select);
+                grid.appendChild(wrapper);
+            }
+
+            // Clear results when inputs change
+            document.getElementById('results').innerHTML = '';
+        }
+
+        function calculateTime() {
+            const numGames = parseInt(document.getElementById('numGames').value) || 2;
+            const totalTime = parseInt(document.getElementById('totalTime').value) || 120;
+            const breakTime = parseInt(document.getElementById('breakTime').value) || 5;
+            const halftimeBreak = parseInt(document.getElementById('halftimeBreak').value) || 3;
+
+            // Berechnung: Gesamtzeit - (Anzahl Pausen zwischen Spielen * Pausenzeit)
+            const numBreaks = numGames - 1;
+            const totalBreakTime = numBreaks * breakTime;
+            const totalPlayTime = totalTime - totalBreakTime;
+
+            // Pro Spiel (inklusive Halbzeitpause)
+            const timePerGame = totalPlayTime / numGames;
+            const playTimePerGame = timePerGame - halftimeBreak;
+
+            // Pro Halbzeit
+            const timePerHalf = playTimePerGame / 2;
+
+            const calcDiv = document.getElementById('timeCalculation');
+            
+            if (timePerHalf <= 0) {
+                calcDiv.innerHTML = `
+                    <strong style="color: #d32f2f;">⚠️ Zu wenig Zeit!</strong><br>
+                    Reduziere die Anzahl der Spiele oder verlängere die Gesamtzeit.
+                `;
+                calcDiv.style.background = '#ffebee';
+                calcDiv.style.borderColor = '#d32f2f';
+            } else {
+                calcDiv.innerHTML = `
+                    <strong style="color: #2e7d32; font-size: 1.1em;">⏱️ Zeitplan:</strong><br><br>
+                    <strong>Pro Spiel:</strong> ${Math.floor(timePerGame)} Minuten<br>
+                    <strong>Pro Halbzeit:</strong> ${Math.floor(timePerHalf)} Minuten<br>
+                    <strong>Halbzeitpause:</strong> ${halftimeBreak} Minuten<br>
+                    ${numBreaks > 0 ? `<strong>Pausen zwischen Spielen:</strong> ${numBreaks} × ${breakTime} Min = ${totalBreakTime} Min<br>` : ''}
+                    <strong>Gesamte Spielzeit:</strong> ${Math.floor(totalPlayTime)} Minuten
+                `;
+                calcDiv.style.background = '#e8f5e9';
+                calcDiv.style.borderColor = '#4CAF50';
+            }
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function generateTeams() {
+            // Collect player names and categories
+            const players = [];
+            const totalPlayers = selectedMode * 2;
+            
+            for (let i = 1; i <= totalPlayers; i++) {
+                const name = document.getElementById(`player${i}`).value.trim();
+                const category = document.getElementById(`category${i}`).value;
+                
+                if (name === '') {
+                    alert(`Bitte gib einen Namen für Spieler ${i} ein!`);
+                    return;
+                }
+                players.push({ name, category });
+            }
+
+            const numGames = parseInt(document.getElementById('numGames').value);
+            
+            if (!numGames || numGames < 1) {
+                alert('Bitte gib eine gültige Anzahl an Spielen ein!');
+                return;
+            }
+
+            // Zeit-Berechnungen
+            const totalTime = parseInt(document.getElementById('totalTime').value) || 120;
+            const breakTime = parseInt(document.getElementById('breakTime').value) || 5;
+            const halftimeBreak = parseInt(document.getElementById('halftimeBreak').value) || 3;
+
+            const numBreaks = numGames - 1;
+            const totalBreakTime = numBreaks * breakTime;
+            const totalPlayTime = totalTime - totalBreakTime;
+            const timePerGame = totalPlayTime / numGames;
+            const playTimePerGame = timePerGame - halftimeBreak;
+            const timePerHalf = playTimePerGame / 2;
+
+            // Generate teams for each game
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '';
+
+            let currentTime = 0;
+
+            for (let gameNum = 1; gameNum <= numGames; gameNum++) {
+                // Separate players by category
+                const goalkeepers = players.filter(p => p.category === 'goalkeeper');
+                const strongPlayers = players.filter(p => p.category === 'strong');
+                const normalPlayers = players.filter(p => p.category === 'normal');
+
+                // Shuffle each category
+                const shuffledGoalkeepers = shuffleArray(goalkeepers);
+                const shuffledStrong = shuffleArray(strongPlayers);
+                const shuffledNormal = shuffleArray(normalPlayers);
+
+                // Distribute players fairly
+                const teamA = [];
+                const teamB = [];
+
+                // Distribute goalkeepers alternately
+                shuffledGoalkeepers.forEach((player, index) => {
+                    if (index % 2 === 0) {
+                        teamA.push(player);
+                    } else {
+                        teamB.push(player);
+                    }
+                });
+
+                // Distribute strong players alternately
+                shuffledStrong.forEach((player, index) => {
+                    if (index % 2 === 0) {
+                        teamA.push(player);
+                    } else {
+                        teamB.push(player);
+                    }
+                });
+
+                // Distribute normal players to fill teams
+                shuffledNormal.forEach((player, index) => {
+                    if (teamA.length < selectedMode) {
+                        teamA.push(player);
+                    } else {
+                        teamB.push(player);
+                    }
+                });
+
+                const startTime = currentTime;
+                const halftimeTime = currentTime + Math.floor(timePerHalf);
+                const endFirstHalf = halftimeTime;
+                const endHalftime = endFirstHalf + halftimeBreak;
+                const endGame = currentTime + Math.floor(timePerGame);
+
+                const gameDiv = document.createElement('div');
+                gameDiv.className = 'game';
+                gameDiv.innerHTML = `
+                    <div class="game-title">Spiel ${gameNum}</div>
+                    <div style="text-align: center; margin-bottom: 15px; padding: 10px; background: white; border-radius: 8px;">
+                        <strong>⏰ Zeitplan:</strong><br>
+                        <span style="color: #666;">Start: ${formatTime(startTime)} | 
+                        1. HZ: ${Math.floor(timePerHalf)} Min | 
+                        Pause: ${halftimeBreak} Min | 
+                        2. HZ: ${Math.floor(timePerHalf)} Min | 
+                        Ende: ${formatTime(endGame)}</span>
+                    </div>
+                    <div class="teams-container">
+                        <div class="team team-a">
+                            <div class="team-header">Team A</div>
+                            ${teamA.map(player => `
+                                <div class="player-name">
+                                    ${player.name}
+                                    ${player.category === 'goalkeeper' ? '<span class="player-badge badge-goalkeeper">TW</span>' : ''}
+                                    ${player.category === 'strong' ? '<span class="player-badge badge-strong">Stark</span>' : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="team team-b">
+                            <div class="team-header">Team B</div>
+                            ${teamB.map(player => `
+                                <div class="player-name">
+                                    ${player.name}
+                                    ${player.category === 'goalkeeper' ? '<span class="player-badge badge-goalkeeper">TW</span>' : ''}
+                                    ${player.category === 'strong' ? '<span class="player-badge badge-strong">Stark</span>' : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                resultsDiv.appendChild(gameDiv);
+
+                currentTime = endGame;
+                
+                // Pause zwischen Spielen
+                if (gameNum < numGames) {
+                    currentTime += breakTime;
+                    const breakDiv = document.createElement('div');
+                    breakDiv.style.cssText = 'text-align: center; padding: 15px; margin-bottom: 20px; background: #fff3e0; border-radius: 10px; border-left: 4px solid #ff9800; font-weight: 600;';
+                    breakDiv.innerHTML = `☕ Pause: ${breakTime} Minuten (${formatTime(endGame)} - ${formatTime(currentTime)})`;
+                    resultsDiv.appendChild(breakDiv);
+                }
+            }
+
+            // Scroll to results
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function formatTime(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = Math.floor(minutes % 60);
+            return `${hours}:${mins.toString().padStart(2, '0')}`;
+        }
+    </script>
+</body>
+</html>
